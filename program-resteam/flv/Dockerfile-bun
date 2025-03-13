@@ -1,0 +1,17 @@
+FROM oven/bun:0.7.4
+
+WORKDIR /home/share/live-view
+
+RUN apt-get update && apt-get install -y ffmpeg
+
+COPY package*.json ./
+
+COPY bun.lockb bun.lockb
+
+RUN bun install
+
+COPY . .
+
+EXPOSE 3009
+
+ENTRYPOINT ["bun", "prod_1.js"]

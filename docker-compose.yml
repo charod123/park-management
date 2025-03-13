@@ -1,0 +1,65 @@
+# version: '3.8'
+# services:
+#   container-mini-project-preset-frontend:
+#     container_name: container-mini-project-preset-frontend
+#     image: charod21/mini-project-preset-frontend:v_1_2
+#     networks:
+#       - mini-project-preset-network
+#     restart: always
+
+#     ports:
+#       - "9092:8001"
+#     # ports:
+#     #   - "8087:8001"
+
+#   container-mini-project-preset-backend:
+#     container_name: container-mini-project-preset-backend
+#     image: charod21/mini-project-preset-backend:v_1_2
+#     networks:
+#       - mini-project-preset-network
+#     restart: always
+
+#     ports:
+#       - "9091:3005"
+
+#     # ports:
+#     #   - "8086:3005"
+
+# networks:
+#   mini-project-preset-network:
+#     driver: bridge
+
+version: '3.8'
+services:
+  container-mini-project-preset-frontend:
+    container_name: container-mini-project-preset-frontend
+    image: charod21/mini-project-preset-frontend:v_1_2
+    #networks:
+    #  - mini-project-preset-network
+    network_mode: "host"
+    restart: always
+
+ #   ports:
+#      - "9092:8001"
+    # ports:
+    #   - "8087:8001"
+
+  container-mini-project-preset-backend:
+    container_name: container-mini-project-preset-backend
+    image: charod21/mini-project-preset-backend:v_1_2
+    #networks:
+    #  - mini-project-preset-network
+ 
+    network_mode: "host"
+    restart: always
+
+  #  ports:
+   #   - "9091:3005"
+
+    # ports:
+    #   - "8086:3005"
+
+#networks:
+#  mini-project-preset-network:
+#    driver: host
+

@@ -1,0 +1,13 @@
+FROM node:16.20
+
+WORKDIR /home/share/app
+
+COPY . .
+
+COPY .env.prod /home/share/app/.env
+
+COPY package*.json ./
+
+RUN npm install 
+
+CMD ["node","--max-old-space-size=4096", "js-gateway/server.js"]

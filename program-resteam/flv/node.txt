@@ -1,0 +1,121 @@
+$2a$12$E2rxY0ssFicMIhD8CyX5UuT2PzZb7jRmzYLCtPmh7JC5CZ3riyDCO
+
+
+// if (sensorId) {
+    //     const stream = streams.find((stream) => stream.sensor_id == sensorId);
+    //     console.log(streams);
+    //     console.log('A user connected');
+    //     if (stream) {
+    //         if (stream.ip_camara) {
+    //             const id = req.url.split('/')[3]
+
+    //             // let key = websocket_id
+    //             let key = 'e' + req.url.substr(1).toString().split('/').splice(0, 2).join('');
+    //             const data = { connection: ws, websocket_id, sensor_id: sensorId, key };
+    //             connections.set(websocket_id, data);
+    //             let ffmpegArgs = [
+    //                 '-fflags', '+nobuffer',
+    //                 '-flags', '+low_delay',
+    //                 //'-rtsp_transport', 'tcp',
+    //                 "-i",
+    //                 `rtmp://203.209.59.190/live/${sensorId}`,
+    //                 //'rtsp://10.255.240.41:554/cam/realmonitor?channel=1&subtype=0&unicast=true&proto=Onvif',
+    //                 //'-framerate', '30', '-video_size', '640x480', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-b:v', '2000k', '-vprofile', 'baseline',
+    //                 // '-pix_fmt', 'yuv420p', '-vprofile', 'baseline',
+    //                 '-c:v', 'copy',
+    //                 '-c:a', 'copy',
+    //                 //'-an',  // ไม่มีเสียง
+    //                 '-f', 'flv',
+    //                 'pipe:1'
+    //             ];
+    //             // 
+    //             // ffmpeg -f dshow -i video="Integrated Webcam" -framerate 25 -video_size 640x480 -pix_fmt yuv420p -c:v libx264 -b:v 2000k -bufsize 1000k -vprofile baseline -tune zerolatency -f rawvideo
+
+    //             if (Boolean(stream.play) == false) {
+    //                 ffmpegProcess[key] = spawn('ffmpeg', ffmpegArgs, {
+    //                     detached: false
+    //                 });
+
+    //             }
+
+    //             // รักษาการใช้งานของ ws ใน scope ปัจจุบัน
+    //             ws.on('close', (e) => {
+
+    //                 // console.log('A user disconnected');
+    //                 connections.delete(websocket_id);
+    //                 const forsend = Array.from(connections.values()).filter((x) => x.sensor_id == (sensorId));
+    //                 if (forsend.length == 0) {
+    //                     console.log(ffmpegProcess);
+    //                     ffmpegProcess[key].kill();
+    //                     delete ffmpegProcess[key];
+    //                     ffmpegProcess[key] = null
+    //                     stream.play = false;
+
+    //                     // ปิด Event Listener ที่เกี่ยวข้องกับเหตุการณ์ 'close'
+    //                     ws.removeAllListeners('close');
+    //                 }
+    //             });
+    //             if (ffmpegProcess[key]) {
+    //                 ffmpegProcess[key].stdout.on('data', (data, i) => {
+    //                     a++
+    //                     reset_count++
+    //                     if (a == 1 && !a_t) {
+    //                         a_t = data
+    //                     }
+    //                     if (reset_count == 1 && stop_ && connections.size > 1 && Boolean(stream.play) == true) {
+    //                         const socket = connections.get(websocket_id);
+    //                         socket.connection.send(a_t, { binary: true });
+    //                         stop_ = false
+    //                     }
+    //                     stream.play = true
+    //                     ws.send(data, { binary: true });
+    //                 });
+
+    //                 ffmpegProcess[key].stderr.on('data', (data) => {
+    //                     console.error(`FFMPEG Error: ${data}`);
+    //                     // ประมวลผลข้อมูลที่เกิดขึ้นใน stderr ของ ffmpeg
+    //                 });
+
+    //                 ffmpegProcess[key].on('exit', (code, signal) => {
+    //                     if (code === 1) {
+    //                         console.error('RTSP stream exited with error');
+    //                         // ...
+    //                     }
+    //                 });
+
+    //             } else {
+    //                 ffmpegProcess[key] = spawn('ffmpeg', ffmpegArgs, {
+    //                     detached: false
+    //                 });
+    //                 ffmpegProcess[key].stdout.on('data', (data, i) => {
+    //                     a++
+    //                     reset_count++
+    //                     if (a == 1 && !a_t) {
+    //                         a_t = data
+    //                     }
+    //                     if (reset_count == 1 && stop_ && connections.size > 1 && Boolean(stream.play) == true) {
+    //                         const socket = connections.get(websocket_id);
+    //                         socket.connection.send(a_t, { binary: true });
+    //                         stop_ = false
+    //                     }
+    //                     stream.play = true
+    //                     ws.send(data, { binary: true });
+    //                 });
+
+    //                 ffmpegProcess[key].stderr.on('data', (data) => {
+    //                     console.error(`FFMPEG Error: ${data}`);
+    //                     // ประมวลผลข้อมูลที่เกิดขึ้นใน stderr ของ ffmpeg
+    //                 });
+
+    //                 ffmpegProcess[key].on('exit', (code, signal) => {
+    //                     if (code === 1) {
+    //                         console.error('RTSP stream exited with error');
+    //                         // ...
+    //                     }
+    //                 });
+    //             }
+
+
+    //         }
+    //     }
+    // }

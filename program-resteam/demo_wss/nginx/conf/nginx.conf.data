@@ -1,0 +1,779 @@
+#user  nobody;
+worker_processes  4;
+worker_rlimit_nofile 65535;
+
+#error_log  logs/error.log;
+#error_log  logs/error.log  notice;
+#error_log  logs/error.log  info;
+
+pid        logs/nginx.pid;
+
+
+events {
+    worker_connections  10240;
+    multi_accept on;
+}
+
+
+http {
+    map $http_upgrade $connection_upgrade {
+        default upgrade;
+        ''      close;
+    }
+    include       mime.types;
+    default_type  application/octet-stream;
+    charset utf-8;
+    client_header_buffer_size 32k;
+    large_client_header_buffers 4 32k;
+    client_max_body_size  10m;
+    tcp_nodelay on;
+    client_body_buffer_size 512k;
+    proxy_connect_timeout 300;
+    proxy_read_timeout 300;
+    proxy_buffer_size 64k;
+    proxy_buffers 4 64k;
+    proxy_busy_buffers_size 128k;
+    proxy_temp_file_write_size 128k;
+	
+	fastcgi_connect_timeout 300;
+	fastcgi_send_timeout 300;
+	fastcgi_read_timeout 300;
+	fastcgi_buffer_size 64k;
+	fastcgi_buffers 4 64k;
+	fastcgi_busy_buffers_size 128k;
+	fastcgi_temp_file_write_size 128k;
+
+	
+	server_tokens off;
+	sendfile on;
+    access_log off;
+    #log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+    #                  '$status $body_bytes_sent "$http_referer" '
+    #                  '"$http_user_agent" "$http_x_forwarded_for"';
+
+    #access_log  logs/access.log  main; 
+    #tcp_nopush     on;
+
+    keepalive_requests 1000;
+    keepalive_timeout  120;
+
+    gzip  on;
+	gzip_min_length 1k;
+	gzip_buffers 4 16k;
+	gzip_http_version 1.1;
+	gzip_comp_level 2;
+	gzip_types text/plain application/x-javascript text/css application/xml;
+	gzip_vary on;
+
+	upstream http_backend {
+		server 127.0.0.1:9999;
+		keepalive 100;
+	}
+
+	upstream websocket_backend {
+		server 127.0.0.1:9998;
+	}
+
+	upstream https_backend {
+		server 127.0.0.1:9443;
+		keepalive 100;
+	}
+	
+	upstream http2_backend {    
+		server 127.0.0.1:9443;    
+		keepalive 100;  
+	}
+	
+	upstream websockets_backend {
+		server 127.0.0.1:8443;
+	}
+	
+	upstream websocket2_backend {
+		server 127.0.0.1:8443;
+	}
+	
+	upstream tvwall_backend {
+		server 127.0.0.1:6666;
+	}
+	
+	upstream tvwall_websocket_backend { 
+		server 127.0.0.1:6668;
+	}
+	
+	upstream http_faceserver {
+		server 127.0.0.1:8775;
+	}
+	
+	upstream http_anpr { 
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_peoplecount { 
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_heatmap { 
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_alarmevent { 
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_swipecard { 
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_facial { 
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_queue { 
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_people { 
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_thermometry {
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_lprcount {
+		server 127.0.0.1:19999;
+	}
+	
+	upstream http_videolabel {
+		server 127.0.0.1:19999;
+	}
+	
+	upstream https_anpr { 
+		server 127.0.0.1:19443; 
+	}
+		
+	upstream https_peoplecount { 
+		server 127.0.0.1:19443; 
+	}
+	
+	upstream https_heatmap { 
+		server 127.0.0.1:19443; 
+	}
+	
+	upstream https_alarmevent { 
+		server 127.0.0.1:19443; 
+	}
+	
+	upstream https_swipecard { 
+		server 127.0.0.1:19443; 
+	}
+	
+	upstream https_facial { 
+		server 127.0.0.1:19443; 
+	}
+	
+	upstream https_queue { 
+		server 127.0.0.1:19443; 
+	}
+	
+	upstream https_people { 
+		server 127.0.0.1:19443; 
+	}
+	
+	upstream https_thermometry { 
+		server 127.0.0.1:19443; 
+	}
+	
+	upstream https_lprcount { 
+		server 127.0.0.1:19443;
+	}
+	
+	upstream https_videolabel { 
+		server 127.0.0.1:19443;
+	}
+   
+    server {
+        listen       80;
+		listen       443 ssl;
+        server_name  localhost;
+		ssl_certificate      ../../ssl/A-server;
+        ssl_certificate_key  ../../ssl/A-server;
+		ssl_dhparam ../../ssl/dhparams.pem;
+
+        ssl_session_cache    shared:SSL:1m;
+        ssl_session_timeout  5m;
+	ssl_protocols TLSv1.1 TLSv1.2;
+
+        ssl_ciphers  HIGH:!aNULL:!MD5;
+        ssl_prefer_server_ciphers  on;
+        charset utf-8;
+		include ../../ssl/interencrypt.conf;
+		include Mode/*.conf;
+
+        location / {
+		proxy_http_version 1.1;
+		proxy_set_header Connection 'Keep-Alive';
+            if ($request_uri ~ "/proxy(.+)"){
+                proxy_pass $scheme://$cookie_transpondvsm;
+                rewrite  /proxy(.+)  $1 break;
+            }
+
+            root   ../www;
+	    index  views/index.html main.htm main.php;
+            error_page 404   /ng_404.html;
+            add_header X-Frame-Options SAMEORIGIN;
+
+        }
+        
+        location = /views/index.html {
+            root   ../www;
+            add_header Cache-Control no-store;
+            add_header X-Frame-Options SAMEORIGIN;
+        }
+
+		location /proxy/ISAPI/Bumblebee/ {
+			if ($request_uri ~ "/proxy/ISAPI/Bumblebee/(.+)"){
+				proxy_pass $scheme://$cookie_transpondvsm;
+				rewrite  /proxy/(.+)  /$1 break;
+			}
+		}
+		
+		location /proxy/api/tvwall/ {
+            if ($request_uri ~ "/proxy/api/tvwall/(.+)"){
+				proxy_pass $scheme://$cookie_transpondvsm;
+				rewrite  /proxy/(.+)  /$1 break;
+            }
+        }
+		
+		location /agent/ISAPI/ {
+            location /agent/ISAPI/Bumblebee/ {
+                if ($request_uri ~ "/agent/ISAPI/Bumblebee/(.+)"){
+                    proxy_pass $scheme://$cookie_agent;
+                    rewrite  /agent/(.+)  /$1 break;
+                }
+            }
+        }
+		location /agent/api/tvwall/ {
+            if ($request_uri ~ "/agent/api/tvwall/(.+)"){
+				proxy_pass $scheme://$cookie_agent;
+				rewrite  /agent/(.+)  /$1 break;
+            }
+        }
+
+		location /FRServer/Alarm/ {
+		proxy_http_version 1.1;
+		proxy_set_header Connection 'Keep-Alive';
+		proxy_pass http://http_faceserver;
+		}
+		
+		location ~ /WebCfgPackage/(.*)\.asp {
+		add_header Content-Type      'text/html; charset=utf-8';
+		expires                      1d;
+		}
+		
+		location ~ /WebCfgPackage/(.*) {
+		add_header Content-Type      'text/html; charset=utf-8';
+		expires                      1d;
+		}
+		
+		location ^~ /ISAPI/Bumblebee/ {
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $arg_VSM41A = "finish" ){
+				set $proxy0 "3";
+			}
+			
+			if ( $proxy0 = "2" ){
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				rewrite  /ISAPI/Bumblebee/(.+)  /ISAPI/Bumblebee/$1?VSM41A=finish  break;
+			}
+			
+			set $proxy1 "1";
+			if ( $arg_deviceroute1 ~ (.+) ){
+				set $proxy1 "2";
+			}
+			
+			if ( $arg_VSM41B = "finish" ){
+				set $proxy1 "3";
+			}
+			
+			if ( $proxy1 = "2" ){
+				proxy_pass $arg_accesstype1://$arg_deviceroute1;
+				rewrite  /ISAPI/Bumblebee/(.+)  /ISAPI/Bumblebee/$1?VSM41B=finish  break;
+			}
+			
+			if ($scheme = "http") {
+			    proxy_pass http://http_backend;
+			}
+			
+			if ($scheme = "https") {
+			    proxy_pass http://http2_backend;
+			}
+
+			autoindex off;
+			proxy_http_version 1.1;
+			proxy_set_header Host $host;
+			proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+			proxy_set_header X-Real-Port $remote_port;
+			proxy_set_header Connection 'Keep-Alive';
+			proxy_set_header Cookie '';
+		}
+
+		location ^~ /websocket {
+			if ($scheme = "http") {
+			    proxy_pass http://websocket_backend;
+			}
+			
+			if ($scheme = "https") {
+			    proxy_pass http://websocket2_backend;
+			}
+			
+			#parameters
+			proxy_set_header Host 'localhost';
+			proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+			proxy_set_header X-Real-Port $remote_port;
+			
+			#web socket
+			proxy_http_version 1.1;
+			proxy_set_header Upgrade $http_upgrade;
+			proxy_set_header Connection "upgrade";
+		}
+		
+		location ^~ /api/tvwall {
+			if ($scheme = "http") {
+			    proxy_pass http://tvwall_backend;
+			}
+			
+			if ($scheme = "https") {
+			    proxy_pass https://tvwall_backend;
+			}
+			
+			#parameters
+			autoindex off;
+			proxy_http_version 1.1;
+			proxy_set_header Host $host;
+			proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+			proxy_set_header X-Real-Port $remote_port;
+			proxy_set_header Connection 'Keep-Alive';
+			proxy_set_header Cookie '';
+		}
+		
+		location ^~ /tvwallwebsocket {
+			if ($scheme = "http") {
+			    proxy_pass http://tvwall_websocket_backend;
+			}
+			
+			if ($scheme = "https") {
+			    proxy_pass https://tvwall_websocket_backend;
+			}
+			
+			#parameters
+			proxy_set_header Host 'localhost';
+			proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+			proxy_set_header X-Real-Port $remote_port;
+			
+			#web socket
+			proxy_http_version 1.1;
+			proxy_set_header Upgrade $http_upgrade;
+			proxy_set_header Connection "upgrade";
+		}
+		
+	    location ^~ /doc/xml/version.xml {
+	        rewrite ^(.*) \version.xml;
+	    }
+	
+	    location ^~ /codebase/version.xml {
+	        rewrite ^(.*) \version.xml;
+	    }
+        
+		location ^~ /doc/ { 
+			sub_filter_types application/javascript application/x-javascript;
+			sub_filter  E7EF736D-B4E6-4A5A-BA94-732D71107808  $cookie_encoderCfgClsId;
+			sub_filter  52C3166F-1AB5-431a-A9C0-68B78E4EC638  $cookie_encoderCfgClsId;
+			sub_filter  </object>  "<param name='host' value=$cookie_transpondv4></object>";
+			proxy_http_version 1.1;
+			proxy_set_header Connection 'Keep-Alive';
+			if ( $arg_device ~ (.+) ){
+				proxy_pass http://$arg_device;
+				break;
+			}
+			
+			set $forwarding "0";
+			set $forwardingflag "false";
+			if ($http_costom_forwarding != "true"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($http_cookie ~ "transpondvsm=(.+)"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($forwarding = "000"){
+				set $forwardingflag "true";
+			}
+			proxy_set_header Costom-Forwarding $forwardingflag;
+			if ($forwarding = "000"){
+				proxy_pass $scheme://$cookie_transpondvsm;
+				break;
+			}
+			if ($http_cookie ~ "transpondv4=(.+)"){
+				proxy_pass http://$cookie_transpondv4;
+				break;
+			}
+		}
+
+		location ^~ /SDK/ {
+			if ( $arg_device ~ (.+) ){
+				proxy_pass http://$arg_device;
+				break;
+			}
+
+			set $forwarding "0";
+			set $forwardingflag "false";
+			if ($http_costom_forwarding != "true"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($http_cookie ~ "transpondvsm=(.+)"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($forwarding = "000"){
+				set $forwardingflag "true";
+			}
+			proxy_set_header Costom-Forwarding $forwardingflag;
+			if ($forwarding = "000"){
+				proxy_pass $scheme://$cookie_transpondvsm;
+				break;
+			}
+			if ($http_cookie ~ "transpondv4=(.+)"){
+				proxy_pass http://$cookie_transpondv4;
+				break;
+			}
+		}
+		
+		location ^~ /ISAPI/ {
+			if ( $arg_device ~ (.+) ){
+				proxy_pass http://$arg_device;
+				break;
+			}
+
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $arg_VSM41C = "finish" ){
+				set $proxy0 "3";
+			}
+			
+			if ( $proxy0 = "2" ){
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				rewrite  /ISAPI/(.+)  /ISAPI/$1?VSM41C=finish  break;
+			}
+		
+			set $proxy1 "1";
+			if ( $arg_deviceroute1 ~ (.+) ){
+				set $proxy1 "2";
+			}
+			
+			if ( $arg_VSM41D = "finish" ){
+				set $proxy1 "3";
+			}
+			
+			if ( $proxy1 = "2" ){
+				proxy_pass $arg_accesstype1://$arg_deviceroute1;
+				rewrite  /ISAPI/(.+)  /ISAPI/$1?VSM41D=finish  break;
+			}
+			
+			set $forwarding "0";
+			set $forwardingflag "false";
+			if ($http_costom_forwarding != "true"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($http_cookie ~ "transpondvsm=(.+)"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($forwarding = "000"){
+				set $forwardingflag "true";
+			}
+			proxy_set_header Costom-Forwarding $forwardingflag;
+			if ($forwarding = "000"){
+				proxy_pass $scheme://$cookie_transpondvsm;
+				break;
+			}
+			if ($http_cookie ~ "transpondv4=(.+)"){
+				proxy_pass http://$cookie_transpondv4;
+				break;
+			}
+		}
+
+		location ^~ /PSIA/ {	
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $arg_VSM41C = "finish" ){
+				set $proxy0 "3";
+			}
+			
+			if ( $proxy0 = "2" ){
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				rewrite  /ISAPI/(.+)  /ISAPI/$1?VSM41C=finish  break;
+			}
+		
+			set $proxy1 "1";
+			if ( $arg_deviceroute1 ~ (.+) ){
+				set $proxy1 "2";
+			}
+			
+			if ( $arg_VSM41D = "finish" ){
+				set $proxy1 "3";
+			}
+			
+			if ( $proxy1 = "2" ){
+				proxy_pass $arg_accesstype1://$arg_deviceroute1;
+				rewrite  /ISAPI/(.+)  /ISAPI/$1?VSM41D=finish  break;
+			}
+		
+			set $forwarding "0";
+			set $forwardingflag "false";
+			if ($http_costom_forwarding != "true"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($http_cookie ~ "transpondvsm=(.+)"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($forwarding = "000"){
+				set $forwardingflag "true";
+			}
+			proxy_set_header Costom-Forwarding $forwardingflag;
+			if ($forwarding = "000"){
+				proxy_pass $scheme://$cookie_transpondvsm;
+				break;
+			}
+			if ($http_cookie ~ "transpondv4=(.+)"){
+				proxy_pass http://$cookie_transpondv4;
+				break;
+			}
+		}
+
+		location ^~ /thirdpartydevice {
+            if ($request_uri ~ "/thirdpartydevice"){
+				proxy_pass http://$cookie_transpondv4;
+				rewrite  /thirdpartydevice    http://$cookie_transpondv4 break;
+            }
+        }
+			
+		location ^~ /pic {
+			set $rsm12 "finish";		
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $http_costom_rsm12 = "finish" ){
+				set $proxy0 "3";
+			}
+						
+			proxy_set_header Costom-rsm12 $rsm12;		
+			if ( $proxy0 = "2" ){ 
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				break;
+			}	
+			
+			proxy_pass $arg_accesstype1://$arg_deviceroute1;
+		}
+
+		location ^~ /codebase/ {
+			set $forwarding "0";
+			set $forwardingflag "false";
+			if ($http_costom_forwarding != "true"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($http_cookie ~ "transpondvsm=(.+)"){
+				set $forwarding "${forwarding}0";
+			}
+			if ($forwarding = "000"){
+				set $forwardingflag "true";
+			}
+			proxy_set_header Costom-Forwarding $forwardingflag;
+			if ($forwarding = "000"){
+				proxy_pass $scheme://$cookie_transpondvsm;
+				break;
+			}
+			if ($http_cookie ~ "transpondv4=(.+)"){
+				proxy_pass http://$cookie_transpondv4;
+				break;
+			}
+		}
+		
+		location ^~ /HikCStor/ { 
+		
+			set $rsm12 "finish";		
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $http_costom_rsm12 = "finish" ){
+				set $proxy0 "3";
+			}
+						
+			proxy_set_header Costom-rsm12 $rsm12;		
+			if ( $proxy0 = "2" ){ 
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				break;
+			}	
+			
+			proxy_pass $arg_accesstype1://$arg_deviceroute1;
+		}
+		
+		location ^~ /CarBottom/ { 
+		
+			set $rsm12 "finish";		
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $http_costom_rsm12 = "finish" ){
+				set $proxy0 "3";
+			}
+						
+			proxy_set_header Costom-rsm12 $rsm12;		
+			if ( $proxy0 = "2" ){ 
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				break;
+			}	
+			
+			proxy_pass $arg_accesstype1://$arg_deviceroute1;
+		}
+		
+		location ^~ /CarPlate/ { 
+		
+			set $rsm12 "finish";		
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $http_costom_rsm12 = "finish" ){
+				set $proxy0 "3";
+			}
+						
+			proxy_set_header Costom-rsm12 $rsm12;		
+			if ( $proxy0 = "2" ){ 
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				break;
+			}	
+			
+			proxy_pass $arg_accesstype1://$arg_deviceroute1;
+		}
+		
+		location ^~ /CarBody/ { 
+		
+			set $rsm12 "finish";		
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $http_costom_rsm12 = "finish" ){
+				set $proxy0 "3";
+			}
+						
+			proxy_set_header Costom-rsm12 $rsm12;		
+			if ( $proxy0 = "2" ){ 
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				break;
+			}	
+			
+			proxy_pass $arg_accesstype1://$arg_deviceroute1;
+		}
+		
+		location ^~ /isapiHikStor { 
+		
+			set $rsm12 "finish";		
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $http_costom_rsm12 = "finish" ){
+				set $proxy0 "3";
+			}
+						
+			proxy_set_header Costom-rsm12 $rsm12;		
+			if ( $proxy0 = "2" ){ 
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				break;
+			}	
+			
+			proxy_pass $arg_accesstype1://$arg_deviceroute1;
+		} 
+		
+		location ^~ /ISAPI/ContentMgmt/ { 
+		
+			set $rsm12 "finish";		
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $http_costom_rsm12 = "finish" ){
+				set $proxy0 "3";
+			}
+						
+			proxy_set_header Costom-rsm12 $rsm12;		
+			if ( $proxy0 = "2" ){ 
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				break;
+			}	
+			
+			proxy_pass $arg_accesstype1://$arg_deviceroute1;
+			
+			#proxy_http_version 1.1;
+			#proxy_set_header Connection 'Keep-Alive';
+		}
+		
+		location ^~ /kms/services/rest/dataInfoService/ { 
+		
+			set $rsm12 "finish";		
+			set $proxy0 "1";
+			if ( $arg_deviceroute0 ~ (.+) ){
+				set $proxy0 "2";
+			}
+			
+			if ( $http_costom_rsm12 = "finish" ){
+				set $proxy0 "3";
+			}
+						
+			proxy_set_header Costom-rsm12 $rsm12;		
+			if ( $proxy0 = "2" ){ 
+				proxy_pass $arg_accesstype0://$arg_deviceroute0;
+				break;
+			}	
+			
+			proxy_pass $arg_accesstype1://$arg_deviceroute1;
+		
+		}
+
+		location ^~ /FDLib {
+			proxy_http_version 1.1;
+			proxy_set_header Connection 'keep-alive';
+			if ($http_cookie ~ "transpondv4=(.+)"){
+				proxy_pass http://$cookie_transpondv4;
+				break;
+			}
+		}
+
+		location ^~ /help/ {
+			proxy_http_version 1.1;
+			if ($http_cookie ~ "transpondv4=(.+)"){
+				proxy_pass http://$cookie_transpondv4;
+				break;
+			}
+		}
+    }
+}

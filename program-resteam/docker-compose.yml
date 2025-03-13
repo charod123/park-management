@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: "rabbitmq:management"
+    container_name: container_rabbitmq_resteam
+    environment:
+      RABBITMQ_DEFAULT_USER: "admin"
+      RABBITMQ_DEFAULT_PASS: "admin"
+    restart: always
+    ports:
+      - "5672:5672" # AMQP protocol
+      - "15672:15672" # Management UI
+    # volumes:
+    #   - "./rabbitmq_data:/var/lib/rabbitmq"
+    #   - "./rabbitmq_logs:/var/log/rabbitmq"
+    networks:
+      - resteam-network
+
+  container_gateway:
+    restart: always
+    container_name: container_gateway
+    build:
+      context: ./
+      dockerfile: Dockerfile.gateway
+    expose:
+      - "8089"
+    networks:
+      - resteam-network
+
+  container_ffmpeg:
+    restart: always
+    container_name: container_ffmpeg
+    build:
+      context: ./
+      dockerfile: Dockerfile.ffmepg
+    networks:
+      - resteam-network
+
+  container_socket:
+    restart: always
+    container_name: container_socket
+    build:
+      context: ./
+      dockerfile: Dockerfile.socket
+    ports:
+      - "8088:8088"
+    networks:
+      - resteam-network
+
+# volumes:
+#   rabbitmq_data:
+#   rabbitmq_logs:
+
+networks:
+  resteam-network:
+    driver: bridge

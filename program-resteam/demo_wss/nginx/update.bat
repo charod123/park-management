@@ -1,0 +1,1 @@
+del /f /s /q .\conf\Mode\nginx_peoplesituation.conf

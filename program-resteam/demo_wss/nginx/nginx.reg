@@ -1,0 +1,6 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Nginx\Parameters]
+"Application"="E:\\SVN_CODE\\5200BumblebeeV1.x\\bin\\Web\\nginx-1.9.0\\nginx.exe"
+"AppParameters"=""
+"AppDirectory"="E:\\SVN_CODE\\5200BumblebeeV1.x\\bin\\Web\\nginx-1.9.0\\"

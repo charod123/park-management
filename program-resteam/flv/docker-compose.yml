@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  restream:
+    image: img-bun-restream
+    container_name: cont-restream-v4
+    restart: always
+    network_mode: host
+    volumes:
+      - /home/cctv01/service_restream/:/home/share/live-view
+      - /root/app-cam/:/home/share/app-cam
+
+    # # ตั้งค่าสำหรับการเชื่อมต่อไปยัง IP 203.151.232.151
+    # extra_hosts:
+    #   - "cont-sos-demo-webaapp:203.151.232.151"
+
+  service_download_readfile:
+    image: img-service-downloadandreadfile
+    container_name: cont_service_download_readfile-v1
+    restart: always
+    ports:
+      - "3001:3000"
+      - "3002:3012"
+    volumes:
+      - /home/cctv01/service_download/:/home/share/api-readfile
+      - /var/www/html/recording:/home/share/recording

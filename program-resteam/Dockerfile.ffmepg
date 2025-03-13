@@ -1,0 +1,15 @@
+FROM node:16.20
+
+WORKDIR /home/share/app
+
+RUN apt-get update && apt-get install -y ffmpeg
+
+COPY . .
+
+COPY .env.prod /home/share/app/.env
+
+COPY package*.json ./
+
+RUN npm install 
+
+CMD ["node","--max-old-space-size=4096", "ffmpeg/server.js"]

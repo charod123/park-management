@@ -1,0 +1,13 @@
+version: '3.8'
+services:
+  backed-mini-project-preset:
+    image: backed-mini-project-preset:latest
+    container_name: backed-mini-project-preset-v1
+    ports:
+      - "8086:3005"
+
+  frontend-mini-project-preset:
+    image: frontend-mini-project-preset:latest
+    container_name: frontend-mini-project-preset-v1
+    ports:
+      - "8087:8001"

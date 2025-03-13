@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JSDecoder Demo</title>
+    <style>
+      * {
+        padding: 0;
+        margin: 0;
+        font-size: 12px;
+      }
+
+      #playWind {
+        float: left;
+        display: inline-block;
+        min-width: 100vw;
+        min-height: 100vh;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+      button {
+        margin: 10px 10px;
+        padding: 2px 5px;
+      }
+      .button_box {
+        float: left;
+      }
+      .button_box div {
+        margin: 10px 10px;
+      }
+      #volume {
+        position: relative;
+        top: 5px;
+      }
+      .items {
+        border: 1px solid #444444;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="playWind" style="width: 100%; height: 100%"></div>
+
+    <script src="dist/jsPlugin-3.0.0.min.js"></script>
+    <script src="dist/jquery-1.12.1.min.js"></script>
+    <script src="dist/jquery.cookie.js"></script>
+    <script src="dist/cryptico.min.js"></script>
+    <script src="dist/uuid.js"></script>
+    <script>
+      //初始化插件
+      var oPlugin = new JSPlugin({
+        szId: "playWind",
+        iWidth: window.innerWidth,
+        iHeight: window.innerHeight,
+        iMaxSplit: 1,
+        iCurrentSplit: 1,
+        szBasePath: "./dist",
+        oStyle: {
+          border: "#343434",
+          borderSelect: "red",
+          background: "#4C4B4B",
+        },
+      });
+      initPlugin();
+
+      var iWind = 0;
+
+      function initPlugin() {
+        oPlugin.JS_SetWindowControlCallback({
+          windowEventSelect: function (iWndIndex) {
+            //插件选中窗口回调
+            iWind = iWndIndex;
+            console.log(iWndIndex);
+          },
+          pluginErrorHandler: function (iWndIndex, iErrorCode, oError) {
+            //插件错误回调
+            console.log(iWndIndex, iErrorCode, oError);
+          },
+          windowEventOver: function (iWndIndex) {
+            //鼠标移过回调
+            //console.log(iWndIndex);
+          },
+          windowEventOut: function (iWndIndex) {
+            //鼠标移出回调
+            //console.log(iWndIndex);
+          },
+          windowEventUp: function (iWndIndex) {
+            //鼠标mouseup事件回调
+            //console.log(iWndIndex);
+          },
+          windowFullCcreenChange: function (bFull) {
+            //全屏切换回调
+            console.log(bFull);
+          },
+          firstFrameDisplay: function (iWndIndex, iWidth, iHeight) {
+            //首帧显示回调
+            //console.log(iWndIndex, iWidth, iHeight);
+          },
+          performanceLack: function () {
+            //性能不足回调
+          },
+        });
+        oPlugin
+          .JS_SetOptions({
+            //bSupportSound: false  //是否支持音频，默认支持
+            //bSupporDoubleClickFull: false  //是否双击窗口全屏，默认支持
+          })
+          .then(function () {
+            console.log("JS_SetOptions");
+          });
+      }
+
+      function realplay() {
+        var curUrl =
+          "ws://zsecu.com:559/sms/HCPEurl/commonvideobiz_%2B3oxoB0jbrtNwgmGlH1jxWPw7wg5ydNajkHzXf5GE0uE4F4i83ze2EuJXIE%2FUkQ3B4Oeo9E0uoOFeEGHqIZUdah5p6%2FM55d7eeq1iCqyhqqcykV4tFSrMj%2BH9oM2oJv0tCRlyy6pGkqRvvWpTQA82B418DmTIT9vfB6uUoP238IhUMSCFp6xchfGmakPCXSOsGCDi%2BsXhLh%2BCb9VdjIrbg%3D%3D"; //预览URL
+        var streamSecrtKey = ""; //码流密钥
+        var url = "",
+          playUrl = "";
+        if (!curUrl) {
+          alert("Please input previewUrl.");
+          return;
+        }
+        if (curUrl) {
+          url = curUrl;
+        } else {
+          alert("The format of the Preview Url is incorrect.");
+          return;
+        }
+        //设置码流秘钥
+        if ("" != streamSecrtKey) {
+          oPlugin.JS_SetSecretKey(iWind, streamSecrtKey);
+        }
+        oPlugin
+          .JS_Play(
+            url,
+            {
+              playURL: url,
+              auth: "",
+              mode: "media", //流媒体需要该参数
+              token: "",
+            },
+            iWind
+          )
+          .then(
+            function () {
+              console.log("realplay success");
+            },
+            function () {
+              console.log("realplay failed");
+            }
+          );
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const queryParams = new URLSearchParams(window.location.search);
+        const streamId = queryParams.get("id"); // ใช้ชื่อ param ที่ต้องการ
+        realplay();
+      });
+
+      window.onresize = function () {
+        oPlugin.JS_Resize(window.innerWidth, window.innerHeight).then(
+          function () {
+            console.log("JS_Resize success");
+          },
+          function () {
+            console.log("JS_Resize failed");
+          }
+        );
+      };
+    </script>
+  </body>
+</html>
